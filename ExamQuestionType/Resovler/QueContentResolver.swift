@@ -61,8 +61,6 @@ class QueContentResolver {
         var models: [QueContentModel] = []
         // 整棵节点树共用一个索引，避免进入新段落后重复使用前面的答案位置。
         var essayIndex = essayOffset
-        let inlineTags: Set<String> = ["b", "strong", "i", "em", "u", "a", "sup", "sub"]
-
         func appendText(_ text: String, tags: [String], alignment: NSTextAlignment?) {
             guard !text.isEmpty else { return }
             // 节点已经是解码后的文本，直接构建富文本，避免重新解析丢失空格或解释字面标签。
@@ -80,7 +78,7 @@ class QueContentResolver {
                 .paragraphStyle: paragraphStyle
             ]
             if tags.contains("u") {
-                attributes[.underlineStyle] = NSUnderlineStyle.single.rawValue
+                attributes[.underlineStyle] = NSNumber(value: NSUnderlineStyle.single.rawValue)
                 attributes[.underlineColor] = UIColor.black
             }
             if tags.contains("i") || tags.contains("em") {
@@ -88,6 +86,11 @@ class QueContentResolver {
             }
             if tags.contains("b") || tags.contains("strong") {
                 attributes[.font] = UIFont.systemFont(ofSize: fontSize, weight: .bold)
+            }
+            if tags.contains("a") {
+                attributes[.foregroundColor] = UIColor(hex: 0x2BF1D1)
+                attributes[.underlineStyle] = NSNumber(value: NSUnderlineStyle.single.rawValue)
+                attributes[.underlineColor] = UIColor(hex: 0x2CF1B6)
             }
             if tags.contains("sup") {
                 attributes[.font] = UIFont.systemFont(ofSize: fontSize * 0.5)
@@ -147,6 +150,7 @@ class QueContentResolver {
             case "head", "script", "style":
                 break
             default:
+                let inlineTags: Set<String> = ["u", "i", "em", "b", "strong", "a", "sup", "sub"]
                 let childTags = node.name.flatMap { inlineTags.contains($0) ? tags + [$0] : nil } ?? tags
                 for child in node.children {
                     resolve(child, tags: childTags, alignment: alignment)
