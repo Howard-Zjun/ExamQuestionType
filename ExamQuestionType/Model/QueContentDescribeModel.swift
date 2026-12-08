@@ -8,7 +8,7 @@
 import UIKit
 
 class QueContentDescribeModel: NSObject, QueContentModel {
-
+    
     var cellType: UITableViewCell.Type {
         QueContentDescribeCell.self
     }
@@ -21,8 +21,12 @@ class QueContentDescribeModel: NSObject, QueContentModel {
         _handleContentAttr.textHeight(textWidth: kScreenWidth - contentInset.left - contentInset.right, withFont: font)
     }
     
+    static var fontSize: CGFloat {
+        18
+    }
+    
     var font: UIFont {
-        .systemFont(ofSize: 17)
+        .systemFont(ofSize: Self.fontSize)
     }
     
     var handleContentAttr: NSAttributedString {
@@ -35,18 +39,22 @@ class QueContentDescribeModel: NSObject, QueContentModel {
         self._handleContentAttr = attr
     }
     
-    convenience init?(html: String, fontSize: CGFloat = 18, baselineOffset: Int = 5) {
+    convenience init?(html: String, baselineOffset: Int = 5) {
         guard let document = try? HTMLDocument(html: html),
               let root = document.body ?? document.root else {
             return nil
         }
-        guard let attr = Self.resolve(root, fontSize: fontSize, baselineOffset: baselineOffset) else {
+        guard let attr = Self.resolve(root, baselineOffset: baselineOffset) else {
             return nil
         }
         
         self.init(attr: attr)
     }
-    static func resolve(_ node: HTMLNode, fontSize: CGFloat = 18, baselineOffset: Int = 5, needsTrailingNewline: Bool = false) -> NSMutableAttributedString? {
+}
+
+extension QueContentDescribeModel {
+    
+    static func resolve(_ node: HTMLNode, baselineOffset: Int = 5, needsTrailingNewline: Bool = false) -> NSMutableAttributedString? {
 
         if node.kind == .text || node.kind == .cdata, let text = node.text {
             let attributes: [NSAttributedString.Key: Any] = [
@@ -67,8 +75,7 @@ class QueContentDescribeModel: NSObject, QueContentModel {
             var childAttributes: [NSMutableAttributedString] = []
             var hasFollowingContent = needsTrailingNewline
             for child in node.children.reversed() {
-                if let attr = resolve(child, fontSize: fontSize, baselineOffset: baselineOffset,
-                                      needsTrailingNewline: hasFollowingContent) {
+                if let attr = resolve(child, baselineOffset: baselineOffset, needsTrailingNewline: hasFollowingContent) {
                     childAttributes.append(attr)
                     if attr.length > 0 {
                         hasFollowingContent = true
