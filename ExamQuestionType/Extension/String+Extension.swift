@@ -10,16 +10,6 @@ extension String {
         self.trimmingCharacters(in: .whitespacesAndNewlines)
     }
     
-    func handle(fontSize: CGFloat, foregroundColor: UIColor? = nil, paragraphStyle: NSParagraphStyle? = nil, baselineOffset: Int? = nil) -> NSMutableAttributedString {
-        let attr = NSMutableAttributedString(string: self, attributes: [
-            .font : UIFont.systemFont(ofSize: fontSize)
-        ])
-        
-        attr.handle(fontSize: fontSize, foregroundColor: foregroundColor, paragraphStyle: paragraphStyle, baselineOffset: baselineOffset)
-        
-        return attr
-    }
-    
     func fillBlankAttr(font: UIFont, link: String, foregroundColor: UIColor = .black, paragraphStyle: NSParagraphStyle? = nil, underlineColor: UIColor = .black, baselineOffset: Int? = nil) -> NSMutableAttributedString {
         let ret = NSMutableAttributedString()
         ret.append(.init(string: "⌘", attributes: [

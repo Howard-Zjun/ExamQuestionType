@@ -73,7 +73,6 @@ class QueContentFillBlankModel: NSObject, QueContentModel {
         }
     }
     
-    let regexPression = "(<blk.*?</blk>)|(<img.*?>)|(<u.*?</u>)|(<p.*?</p>)"
     
     convenience init?(question: QuestionNode, isResult: Bool = false, inFillBlank: Int = 0) {
         let no = Tool.noHandle(no: question.no)
@@ -202,62 +201,88 @@ class QueContentFillBlankModel: NSObject, QueContentModel {
     
     @discardableResult
     func resolver(html: String, userAnswers: [String]) -> [NSMutableAttributedString] {
-        let pRegex = try! NSRegularExpression(pattern: regexPression)
-        
-        var lastIndex = 0
-        
-        var ret: [NSMutableAttributedString] = []
-        
-        pRegex.enumerateMatches(in: html, range: .init(location: 0, length: html.count)) { match, _, _ in
-            guard let range = match?.range else { return }
-            
-            if range.location != lastIndex { // 有未识别内容
-                let noHandleStr = (html as NSString).substring(with: .init(location: lastIndex, length: range.location - lastIndex))
-                
-                let attr = noHandleStr.handle(fontSize: fontSize, baselineOffset: baselineOffset)
-                allAttrArr.append(attr)
-                ret.append(attr)
-            }
-            
-            let tempStr = (html as NSString).substring(with: range)
-            
-            if tempStr.hasPrefix("<p") {
-                let firstPEnd = (tempStr as NSString).range(of: ">").location + 1
-                let content = (tempStr as NSString).substring(with: .init(location: firstPEnd, length: tempStr.count - firstPEnd - 4)) // 去掉<p></p>
-                let tempRet = resolver(html: content, userAnswers: userAnswers)
-                ret += tempRet
-                allAttrArr.append(.init(string: "\n", attributes: [
-                    .font : UIFont.systemFont(ofSize: fontSize),
-                ]))
-            } else if tempStr.hasPrefix("<blk") {
-                let fillBlankIndex = fillBlankAttrArr.count
-                resolverBLK(fillBlankIndex: fillBlankIndex, userAnswers: userAnswers)
-            } else if tempStr.hasPrefix("<img") {
-                resolverIMG(content: tempStr)
-            } else if tempStr.hasPrefix("<u") {
-                let firstUEnd = (tempStr as NSString).range(of: ">").location + 1
-                let content = (tempStr as NSString).substring(with: .init(location: firstUEnd, length: tempStr.count - firstUEnd - 4)) // 去掉<u></u>
-                let tempRet = resolver(html: content, userAnswers: userAnswers)
-                // 将文本加下划线
-                for item in tempRet {
-                    item.addAttributes([
-                        .underlineStyle : NSNumber(value: NSUnderlineStyle.single.rawValue),
-                        .underlineColor : UIColor.black,
-                    ], range: .init(location: 0, length: item.length))
-                }
-            }
-            
-            lastIndex = range.location + range.length
-        }
-        
-        if lastIndex < html.count { // 后面有未识别的内容
-            let noHandleStr = (html as NSString).substring(with: .init(location: lastIndex, length: html.count - lastIndex))
-            
-            let attr = noHandleStr.handle(fontSize: fontSize, baselineOffset: baselineOffset)
+        resolveHTML(html: html, userAnswers: userAnswers, correctAnswers: nil)
+    }
+
+    /// 两种模式共用节点遍历；nil 表示作答模式，空数组仍表示结果模式。
+    private func resolveHTML(html: String, userAnswers: [String], correctAnswers: [String]?) -> [NSMutableAttributedString] {
+        guard !html.isEmpty,
+              let document = try? HTMLDocument(html: "<div>\(html)</div>"),
+              let root = document.body ?? document.root else { return [] }
+        // 包裹片段，避免 libxml2 将题号等段落外文本补成独立 p。
+        return resolve(root, userAnswers: userAnswers, correctAnswers: correctAnswers)
+    }
+
+    private func resolve(_ node: HTMLNode, userAnswers: [String], correctAnswers: [String]?) -> [NSMutableAttributedString] {
+        if node.kind == .text || node.kind == .cdata {
+            guard let text = node.text, !text.isEmpty else { return [] }
+            let attr = NSMutableAttributedString(string: text, attributes: [
+                .font: UIFont.systemFont(ofSize: fontSize),
+                .baselineOffset: NSNumber(value: baselineOffset)
+            ])
             allAttrArr.append(attr)
-            ret.append(attr)
+            return [attr]
         }
-        
+        guard node.kind == .element else { return [] }
+
+        switch node.name {
+        case "head", "script", "style":
+            return []
+        case "blk":
+            let index = fillBlankAttrArr.count
+            if let correctAnswers = correctAnswers {
+                resolverResultBLK(fillBlankIndex: index, userAnswers: userAnswers, correctAnswers: correctAnswers)
+            } else {
+                resolverBLK(fillBlankIndex: index, userAnswers: userAnswers)
+            }
+            return []
+        case "img":
+            resolverIMG(node: node)
+            return []
+        case "br":
+            let attr = NSMutableAttributedString(string: "\n", attributes: [.font: UIFont.systemFont(ofSize: fontSize)])
+            allAttrArr.append(attr)
+            return [attr]
+        default: break
+        }
+
+        var ret: [NSMutableAttributedString] = []
+        for child in node.children {
+            ret += resolve(child, userAnswers: userAnswers, correctAnswers: correctAnswers)
+        }
+        // 保留原先 p 的换行行为，以及只给普通文本应用标签样式的规则。
+        if node.name == "p" {
+            allAttrArr.append(.init(string: "\n", attributes: [.font: UIFont.systemFont(ofSize: fontSize)]))
+        }
+        var attributes: [NSAttributedString.Key: Any] = [:]
+        switch node.name {
+        case "u":
+            attributes = [
+                .underlineStyle: NSNumber(value: NSUnderlineStyle.single.rawValue),
+                .underlineColor: UIColor.black
+            ]
+        case "i", "em":
+            attributes[.obliqueness] = NSNumber(value: 0.5)
+        case "b", "strong":
+            attributes[.font] = UIFont.systemFont(ofSize: fontSize, weight: .bold)
+        case "a":
+            attributes = [
+                .foregroundColor: UIColor(hex: 0x2BF1D1),
+                .underlineStyle: NSNumber(value: NSUnderlineStyle.single.rawValue),
+                .underlineColor: UIColor(hex: 0x2CF1B6)
+            ]
+        case "sup":
+            attributes = [
+                .font: UIFont.systemFont(ofSize: fontSize * 0.5),
+                .baselineOffset: NSNumber(value: baselineOffset + Int(ceil(fontSize * 1.5)))
+            ]
+        case "sub":
+            attributes[.font] = UIFont.systemFont(ofSize: fontSize * 0.5)
+        default: break
+        }
+        for attr in ret {
+            attr.addAttributes(attributes, range: .init(location: 0, length: attr.length))
+        }
         return ret
     }
 
@@ -279,97 +304,44 @@ class QueContentFillBlankModel: NSObject, QueContentModel {
         allAttrArr.append(fillBlankAttrStr)
     }
     
-    func resolverIMG(content: String) {
-        if let imgModels = QueContentImgModel.ImgModel.load(html: content) {
-            for imgModel in imgModels {
-                
-                allAttrArr.append(.init(string: "\n", attributes: [
-                    .font : UIFont.systemFont(ofSize: fontSize),
-                ]))
-                
-                allAttrArr.append(.init()) // 占位
-                let index = allAttrArr.count - 1
-                
-                SDWebImageManager.shared.loadImage(with: imgModel.src, progress: nil) { [weak self] img, data, _, _, _, url in
-                    print("\(NSStringFromClass(Self.self)) \(#function) 线程: \(Thread.current) 图片链接: \(String(describing: url)) 替换下标: \(index)")
-                    guard let self = self, let img = img else { return }
-                    let attachment = NSTextAttachment(image: img)
-                    var width = imgModel.width ?? img.size.width
-                    var height = imgModel.height ?? img.size.height
-                    if width > kScreenWidth - 40 {
-                        height = (kScreenWidth - 40) / width * height
-                        width = kScreenWidth - 40
-                    }
-                    attachment.bounds = .init(x: 0, y: 0, width: width, height: height)
-                    
-                    let imgAttr = NSMutableAttributedString(attachment: attachment)
-                    
-                    allAttrArr[index] = imgAttr
-                    makeResultAttr()
-                    
-                    delegate?.contentDidChange(model: self)
+    private func resolverIMG(node: HTMLNode) {
+        if let src = node.attribute(named: "src"), let url = URL(string: src) {
+            let width = node.attribute(named: "width").flatMap { Float($0) }.map { CGFloat($0) }
+            let height = node.attribute(named: "height").flatMap { Float($0) }.map { CGFloat($0) }
+            let imgModel = QueContentImgModel.ImgModel(src: url, width: width, height: height)
+
+            allAttrArr.append(.init(string: "\n", attributes: [
+                .font : UIFont.systemFont(ofSize: fontSize),
+            ]))
+
+            allAttrArr.append(.init()) // 占位
+            let index = allAttrArr.count - 1
+
+            SDWebImageManager.shared.loadImage(with: imgModel.src, progress: nil) { [weak self] img, data, _, _, _, url in
+                print("\(NSStringFromClass(Self.self)) \(#function) 线程: \(Thread.current) 图片链接: \(String(describing: url)) 替换下标: \(index)")
+                guard let self = self, let img = img else { return }
+                let attachment = NSTextAttachment(image: img)
+                var width = imgModel.width ?? img.size.width
+                var height = imgModel.height ?? img.size.height
+                if width > kScreenWidth - 40 {
+                    height = (kScreenWidth - 40) / width * height
+                    width = kScreenWidth - 40
                 }
+                attachment.bounds = .init(x: 0, y: 0, width: width, height: height)
+
+                let imgAttr = NSMutableAttributedString(attachment: attachment)
+
+                allAttrArr[index] = imgAttr
+                makeResultAttr()
+
+                delegate?.contentDidChange(model: self)
             }
         }
     }
     
     @discardableResult
     func resolverResult(html: String, userAnswers: [String], correctAnswers: [String]) -> [NSMutableAttributedString] {
-        let pRegex = try! NSRegularExpression(pattern: regexPression)
-        
-        var lastIndex = 0
-        
-        var ret: [NSMutableAttributedString] = []
-        
-        pRegex.enumerateMatches(in: html, range: .init(location: 0, length: html.count)) { match, _, _ in
-            guard let range = match?.range else { return }
-            
-            if range.location != lastIndex { // 有未识别内容
-                let noHandleStr = (html as NSString).substring(with: .init(location: lastIndex, length: range.location - lastIndex))
-            
-                let attr = noHandleStr.handle(fontSize: fontSize, baselineOffset: baselineOffset)
-                allAttrArr.append(attr)
-                ret.append(attr)
-            }
-            let tempStr = (html as NSString).substring(with: range)
-            if tempStr.hasPrefix("<p") {
-                let firstPEnd = (tempStr as NSString).range(of: ">").location + 1
-                let content = (tempStr as NSString).substring(with: .init(location: firstPEnd, length: tempStr.count - firstPEnd - 4)) // 去掉<p></p>
-                let tempRet = resolverResult(html: content, userAnswers: userAnswers, correctAnswers: correctAnswers)
-                ret += tempRet
-                allAttrArr.append(.init(string: "\n", attributes: [
-                    .font : UIFont.systemFont(ofSize: fontSize),
-                ]))
-            } else if tempStr.hasPrefix("<blk") {
-                let fillBlankIndex = fillBlankAttrArr.count
-                resolverResultBLK(fillBlankIndex: fillBlankIndex, userAnswers: userAnswers, correctAnswers: correctAnswers)
-            } else if tempStr.hasPrefix("<img") {
-                resolverIMG(content: tempStr)
-            } else if tempStr.hasPrefix("<u") {
-                let firstUEnd = (tempStr as NSString).range(of: ">").location + 1
-                let content = (tempStr as NSString).substring(with: .init(location: firstUEnd, length: tempStr.count - firstUEnd - 4)) // 去掉<u></u>
-                let tempRet = resolverResult(html: html, userAnswers: userAnswers, correctAnswers: correctAnswers)
-                // 将文本加下划线
-                for item in tempRet {
-                    item.addAttributes([
-                        .underlineStyle : NSNumber(value: NSUnderlineStyle.single.rawValue),
-                        .underlineColor : UIColor.black,
-                    ], range: .init(location: 0, length: item.length))
-                }
-            }
-            
-            lastIndex = range.location + range.length
-        }
-        
-        if lastIndex < html.count { // 后面有未识别的内容
-            let noHandleStr = (html as NSString).substring(with: .init(location: lastIndex, length: html.count - lastIndex))
-            
-            let attr = noHandleStr.handle(fontSize: fontSize, baselineOffset: baselineOffset)
-            allAttrArr.append(attr)
-            ret.append(attr)
-        }
-        
-        return ret
+        resolveHTML(html: html, userAnswers: userAnswers, correctAnswers: correctAnswers)
     }
     
     func resolverResultBLK(fillBlankIndex: Int, userAnswers: [String], correctAnswers: [String]) {

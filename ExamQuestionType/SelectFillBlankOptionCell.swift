@@ -9,15 +9,15 @@ import UIKit
 
 class SelectFillBlankOptionCell: UICollectionViewCell {
     
-    var index: Int!
+    private var index: Int = 0
+
+    private var options: [String] = []
     
-    var options: [String]!
-    
-    var selectIndex: Int?
+    private var selectIndex: Int?
     
     var selectOptionBlock: ((Int, Int) -> Void)?
     
-    lazy var tableView: UITableView = {
+    private lazy var tableView: UITableView = {
         let tableView = UITableView(frame: .init(x: 10, y: 0, width: contentView.kwidth - 20, height: contentView.kheight))
         tableView.delegate = self
         tableView.dataSource = self
@@ -66,7 +66,7 @@ extension SelectFillBlankOptionCell: UITableViewDelegate, UITableViewDataSource 
     }
 }
 
-extension SelectFillBlankOptionCell {
+private extension SelectFillBlankOptionCell {
     
     class OptionCell: UITableViewCell {
         
