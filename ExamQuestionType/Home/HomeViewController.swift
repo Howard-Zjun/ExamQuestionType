@@ -9,7 +9,7 @@ import UIKit
 
 class HomeViewController: UIViewController {
     
-    var questionCategories: [QuestionCategory] = [.closeModel, .readComprehensionModel, .essayFillBlankModel, .scenarioModel, .wordPracticeModel, .grammarPracticeModel, .essayModel]
+    var questionCategories: [QuestionCategory] = [.closeModel, .readComprehensionModel, .essayFillBlankModel, .scenarioModel, .wordPracticeModel, .grammarPracticeModel, .essayModel, .describeTextModel]
     
     lazy var tableView: UITableView = {
         let tableView = UITableView(frame: .init(x: 0, y: 0, width: view.frame.width, height: view.frame.height), style: .plain)

@@ -92,4 +92,21 @@ extension QuestionCategory {
             .init(videoUrl: nil, voiceUrl: nil, subquestions: nil, content: "<p>请你以你校学生会的名义写一则关于成立英语阅读俱乐部（English book club）的英语通知，内容包括：</p><p>1.阅读在生活中的重要性；</p><p>2.成立英语阅读俱乐部的目的；</p><p>3.欢迎报名参加及提供建议。</p><p>注意：</p><p>1.词数100左右；</p><p>2.可以适当增加细节，以使行文连贯；</p><p>表格2: Jenny的一天</p><table><tr><td/><td>Name</td><td>Time</td></tr><tr><td rowspan=\"5\">Jenny 13th timetable</td><td colspan=\"2\">breakfast</td></tr><tr><td>do sport</td><td>9-10 AM</td></tr><tr><td colspan=\"2\">lunch</td></tr><tr><td>part-time job</td><td>13-15 PM</td></tr><tr><td>football game</td><td>16-18 PM</td></tr></table><p></p><p>转述开头：Kate is twelve years old.</p><p><blk mlen=\"3\"  mstyle=\"underline\" ></blk></p>", correctAnswers: nil, options: nil, type: .Essay, no: nil, isNormal: true)
         ])
     }
+    
+    static var describeTextModel: QuestionCategory {
+        let paragraph = "阅读能够帮助我们认识不同的世界，也能让我们在日常生活中发现新的问题。每天留出一段安静的时间，选择自己感兴趣的文章，认真理解其中的观点，并尝试用自己的语言概括内容。遇到不熟悉的词语时，可以结合上下文推测含义，再查阅资料确认。"
+        // 长短交错，每个子题只有一个段落，测试各 Cell 独立算高及复用后的高度变化。
+        let textLengths = [8, 100, 25, 500, 50, 1500, 200, 3000, 15]
+        let contents = textLengths.map { length in
+            let text = String(String(repeating: paragraph, count: length / paragraph.count + 1).prefix(length))
+            return "<p>\(text)</p>"
+        }
+
+        let subquestions: [QuestionNode] = contents.map { content in
+            .init(videoUrl: nil, voiceUrl: nil, subquestions: nil, content: content, correctAnswers: nil, options: nil, type: .SelectFillBlank, no: nil, isNormal: true)
+        }
+        return .init(name: "描述文本测试", descri: "长短文本交错，检查各单元格是否根据文案独立适配高度。", questions: [
+            .init(videoUrl: nil, voiceUrl: nil, subquestions: subquestions, content: "<p>以下子题依次包含 8、100、25、500、50、1500、200、3000、15 字的单段文本。请上下滚动，检查长短单元格切换及复用后是否完整显示，有无裁切或多余留白。</p>", correctAnswers: nil, options: nil, type: .Select, no: nil, isNormal: false)
+        ])
+    }
 }

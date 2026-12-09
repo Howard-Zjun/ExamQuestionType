@@ -24,7 +24,7 @@ class QueContentSelectOptionCell: UITableViewCell {
     var heightObservation: NSKeyValueObservation?
     
     // MARK: - view
-    lazy var tableView: UITableView = {
+    private lazy var tableView: UITableView = {
         let tableView = UITableView(frame: .init(x: 16, y: 0, width: contentView.kwidth - 32, height: 100))
         tableView.delegate = self
         tableView.dataSource = self
