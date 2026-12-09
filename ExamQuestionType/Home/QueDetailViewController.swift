@@ -303,11 +303,8 @@ extension QueDetailViewController: UITableViewDelegate, UITableViewDataSource {
         } else if let fillBlankModel = model as? QueContentFillBlankModel {
             let cell = tableView.dequeueReusableCell(QueContentFillBlankCell.self, indexPath: indexPath)
             cell.model = fillBlankModel
-            cell.contentSizeWillChange = {
-                tableView.beginUpdates()
-            }
-            cell.contentSizeDidChange = {
-                tableView.endUpdates()
+            cell.contentSizeDidChange = { [weak self] in
+                self?.tableView.performBatchUpdates(nil)
             }
             cell.selectionStyle = .none
             return cell
@@ -315,8 +312,7 @@ extension QueDetailViewController: UITableViewDelegate, UITableViewDataSource {
             let cell = tableView.dequeueReusableCell(QueContentImgCell.self, indexPath: indexPath)
             cell.model = imgModel
             cell.contentSizeDidChange = { [weak self] in
-                self?.tableView.beginUpdates()
-                self?.tableView.endUpdates()
+                self?.tableView.performBatchUpdates(nil)
             }
             cell.selectionStyle = .none
             return cell

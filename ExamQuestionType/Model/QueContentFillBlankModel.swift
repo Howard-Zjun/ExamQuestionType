@@ -22,20 +22,16 @@ class QueContentFillBlankModel: NSObject, QueContentModel {
     var contentInset: UIEdgeInsets = .init(top: 5, left: 18, bottom: 0, right: 18)
     
     var estimatedHeight: CGFloat?
-
-    var estimateContentHeight: CGFloat {
-        resultAttributed.textHeight(textWidth: kScreenWidth - contentInset.left - contentInset.right)
-    }
     
-    let question: QuestionNode
+    private let question: QuestionNode
     
-    var fillBlankAttrArr: [NSMutableAttributedString]
+    private var fillBlankAttrArr: [NSMutableAttributedString]
     
     var allAttrArr: [NSMutableAttributedString]
     
     var resultAttributed: NSMutableAttributedString
     
-    lazy var paragraphStyle: NSParagraphStyle = {
+    private lazy var paragraphStyle: NSParagraphStyle = {
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.lineSpacing = 5
         paragraphStyle.paragraphSpacing = 5

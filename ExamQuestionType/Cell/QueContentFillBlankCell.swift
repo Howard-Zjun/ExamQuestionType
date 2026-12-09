@@ -18,19 +18,16 @@ class DisRangeAbleTextView: UITextView {
 }
 
 class QueContentFillBlankCell: UITableViewCell {
-
+    
     var observation: NSKeyValueObservation?
-
+    
     // 内容变化，通知外部调整单元高度
-    var contentSizeWillChange: (() -> Void)?
     var contentSizeDidChange: (() -> Void)?
-
-    private var initHeight: CGFloat { 150 }
     
     var model: QueContentFillBlankModel! {
         didSet {
             model.delegate = self
-
+            
             textView.isSelectable = !model.isResult
             textView.isUserInteractionEnabled = !model.isResult
             
@@ -40,7 +37,6 @@ class QueContentFillBlankCell: UITableViewCell {
                 make.bottom.equalToSuperview().inset(model.contentInset.bottom)
                 make.leading.equalToSuperview().inset(model.contentInset.left)
                 make.trailing.equalToSuperview().inset(model.contentInset.right)
-                make.height.equalTo(model.estimatedHeight ?? model.estimateContentHeight)
             }
         }
     }
@@ -65,30 +61,31 @@ class QueContentFillBlankCell: UITableViewCell {
         textView.textColor = .label
         textView.autocapitalizationType = .sentences
         textView.font = .systemFont(ofSize: 18)
-        textView.delegate = self
         textView.isEditable = false
         textView.linkTextAttributes = .init()
+        textView.isScrollEnabled = false // 让textView自动撑大Cell
+        textView.delegate = self
         observation = textView.observe(\.contentSize, options: .new) { [weak self] textView, change in
             guard let self = self else { return }
             print("\(NSStringFromClass(Self.self)) \(#function): 变化高度\(textView.contentSize)")
-
-            NSObject.cancelPreviousPerformRequests(withTarget: self)
+            
+            NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(responseSize), object: nil)
             self.perform(#selector(responseSize), with: nil, afterDelay: 0.1)
         }
         return textView
     }()
-
+    
     // MARK: - init
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         setupView()
     }
-
+    
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         setupView()
     }
-
+    
     private func setupView() {
         contentView.clipsToBounds = true
         contentView.contentMode = .center
@@ -103,16 +100,18 @@ class QueContentFillBlankCell: UITableViewCell {
         }
         textView.snp.makeConstraints { make in
             make.top.bottom.leading.trailing.equalToSuperview()
-            make.height.equalTo(initHeight)
         }
     }
-
+    
     // MARK: - life
     deinit {
         observation?.invalidate()
     }
+}
+
+// MARK: - target
+private extension QueContentFillBlankCell {
     
-    // MARK: - target
     @objc func textDidChange(_ sender: UITextField) {
         print("\(NSStringFromClass(Self.self)) \(#function) text: \(sender.text ?? "")")
         var text = sender.text ?? ""
@@ -124,36 +123,45 @@ class QueContentFillBlankCell: UITableViewCell {
     
     @objc func responseSize() {
         guard let model = model else { return }
-        if model.estimatedHeight != textView.contentSize.height {
-            model.estimatedHeight = textView.contentSize.height
-                
-            contentSizeWillChange?()
-            
-            textView.snp.updateConstraints { make in
-                make.height.equalTo(textView.contentSize.height)
-            }
-            
-            contentSizeDidChange?()
-        }
+        let height = ceil(textView.contentSize.height + model.contentInset.top + model.contentInset.bottom)
+        guard model.estimatedHeight != height else { return }
+        model.estimatedHeight = height
+        contentSizeDidChange?()
     }
 }
 
 // MARK: - UITextViewDelegate
 extension QueContentFillBlankCell: UITextViewDelegate {
  
-    func textView(_ textView: UITextView, shouldInteractWith URL: URL, in characterRange: NSRange, interaction: UITextItemInteraction) -> Bool {
-        if URL.absoluteString.hasPrefix(snFillBlankURLPrefix) {
-            if let str = URL.absoluteString.components(separatedBy: snSeparate).last, let index = Int(str) {
-                model.focunsIndex = index
-                
-                textField.text = model.getAnswer(index: index)
-                
-                print("\(NSStringFromClass(Self.self)) \(#function) index: \(index), text: \(textField.text ?? "")")
-                
-                textField.becomeFirstResponder()
-            }
+//    func textView(_ textView: UITextView, shouldInteractWith URL: URL, in characterRange: NSRange, interaction: UITextItemInteraction) -> Bool {
+//        if URL.absoluteString.hasPrefix(snFillBlankURLPrefix) {
+//            if let str = URL.absoluteString.components(separatedBy: snSeparate).last, let index = Int(str) {
+//                model.focunsIndex = index
+//                
+//                textField.text = model.getAnswer(index: index)
+//                
+//                print("\(NSStringFromClass(Self.self)) \(#function) index: \(index), text: \(textField.text ?? "")")
+//                
+//                textField.becomeFirstResponder()
+//            }
+//        }
+//        return false
+//    }
+    
+    func textView(_ textView: UITextView, primaryActionFor textItem: UITextItem, defaultAction: UIAction) -> UIAction? {
+        guard case let .link(url) = textItem.content,
+              url.absoluteString.hasPrefix(snFillBlankURLPrefix),
+              let str = url.absoluteString.components(separatedBy: snSeparate).last,
+              let index = Int(str) else {
+            return nil
         }
-        return false
+
+        return UIAction { [weak self] _ in
+            guard let self = self else { return }
+            self.model.focunsIndex = index
+            self.textField.text = self.model.getAnswer(index: index)
+            self.textField.becomeFirstResponder()
+        }
     }
 }
 
