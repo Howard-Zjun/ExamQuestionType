@@ -6,91 +6,101 @@
 //
 
 import UIKit
+import SnapKit
 
 class QueContentSelectOptionCell: UITableViewCell {
 
     var model: QueContentSelectOptionModel! {
         didSet {
-            tableView.snp.updateConstraints { make in
+            stackView.snp.updateConstraints { make in
                 make.top.equalToSuperview().inset(model.contentInset.top)
                 make.bottom.equalToSuperview().inset(model.contentInset.bottom)
                 make.left.equalToSuperview().inset(model.contentInset.left)
                 make.right.equalToSuperview().inset(model.contentInset.right)
             }
-            tableView.reloadData()
+            reloadOptions()
         }
     }
     
-    var heightObservation: NSKeyValueObservation?
-    
     // MARK: - view
-    private lazy var tableView: UITableView = {
-        let tableView = UITableView(frame: .init(x: 16, y: 0, width: contentView.kwidth - 32, height: 100))
-        tableView.delegate = self
-        tableView.dataSource = self
-        tableView.separatorStyle = .none
-        tableView.register(UITableViewCell.self)
-        return tableView
+    private lazy var stackView: UIStackView = {
+        let stackView = UIStackView()
+        stackView.axis = .vertical
+        return stackView
     }()
     
     // MARK: - life
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
-        contentView.addSubview(tableView)
-        tableView.snp.makeConstraints { make in
+        contentView.addSubview(stackView)
+        stackView.snp.makeConstraints { make in
             make.left.equalToSuperview().inset(20)
             make.right.equalToSuperview().inset(20)
             make.top.equalToSuperview().inset(0)
             make.bottom.equalToSuperview().inset(0)
-            make.height.equalTo(100)
         }
-        heightObservation = tableView.observe(\.contentSize, options: .new, changeHandler: { tableView, change in
-            tableView.snp.updateConstraints { make in
-                make.height.equalTo(tableView.contentSize.height)
-            }
-        })
     }
     
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
-    deinit {
-        heightObservation?.invalidate()
-    }
 }
 
-// MARK: - UITableViewDelegate, UITableViewDataSource
-extension QueContentSelectOptionCell: UITableViewDelegate, UITableViewDataSource {
-    
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        if let model = model {
-            return model.options.count
-        } else {
-            return 0
+private extension QueContentSelectOptionCell {
+
+    func reloadOptions() {
+        for view in stackView.arrangedSubviews {
+            stackView.removeArrangedSubview(view)
+            view.removeFromSuperview()
         }
-    }
-    
-    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(UITableViewCell.self, indexPath: indexPath)
-        let option = model.options[indexPath.row]
-        if option.contains("<img") {
-            if let url = URL(string: option) {
-                cell.imageView?.sd_setImage(with: url)
-            } else {
-                cell.imageView?.image = .init(systemName: "doc")
+
+        for (index, option) in model.options.enumerated() {
+            let row = UIControl()
+            row.tag = index
+            row.addTarget(self, action: #selector(selectOption(_:)), for: .touchUpInside)
+            row.snp.makeConstraints { make in
+                make.height.greaterThanOrEqualTo(44)
             }
-        } else {
-            cell.textLabel?.text = option
+
+            if option.contains("<img") {
+                let imageView = UIImageView()
+                imageView.contentMode = .scaleAspectFit
+                row.addSubview(imageView)
+                imageView.snp.makeConstraints { make in
+                    make.leading.equalToSuperview().inset(16)
+                    make.top.bottom.equalToSuperview().inset(4)
+                    make.width.height.equalTo(36)
+                }
+                if let image = QueContentImgModel.ImgModel.load(html: option)?.first {
+                    imageView.sd_setImage(with: image.src, placeholderImage: UIImage(systemName: "doc"))
+                } else {
+                    imageView.image = UIImage(systemName: "doc")
+                }
+            } else {
+                let label = UILabel()
+                label.font = .systemFont(ofSize: 17)
+                label.numberOfLines = 0
+                label.text = option
+                row.addSubview(label)
+                label.snp.makeConstraints { make in
+                    make.edges.equalToSuperview().inset(UIEdgeInsets(top: 10, left: 16, bottom: 10, right: 16))
+                }
+            }
+            stackView.addArrangedSubview(row)
         }
-        cell.backgroundColor = model.selectIndex == indexPath.row ? .blue : .white
-        cell.selectionStyle = .none
-        return cell
+        updateSelection()
     }
-    
-    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        model.selectIndex = indexPath.row
-        tableView.reloadData()
+
+    @objc func selectOption(_ sender: UIControl) {
+        model.selectIndex = sender.tag
+        updateSelection()
+    }
+
+    func updateSelection() {
+        for row in stackView.arrangedSubviews {
+            row.backgroundColor = model.selectIndex == row.tag ? .blue : .white
+        }
     }
 }
 
