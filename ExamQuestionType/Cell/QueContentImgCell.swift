@@ -37,7 +37,7 @@ class QueContentImgCell: UITableViewCell {
     }
     
     // MARK: - view
-    lazy var imgView: UIImageView = {
+    private lazy var imgView: UIImageView = {
         let imgView = UIImageView(frame: .init(x: 20, y: 0, width: 100, height: 100))
         return imgView
     }()
@@ -59,7 +59,7 @@ class QueContentImgCell: UITableViewCell {
         fatalError("init(coder:) has not been implemented")
     }
     
-    func imgFit(width: CGFloat, height: CGFloat) {
+    private func imgFit(width: CGFloat, height: CGFloat) {
         var width = width
         var height = height
         let p = model.contentInset.left + model.contentInset.right

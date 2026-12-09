@@ -42,16 +42,13 @@ extension QueContentImgModel {
     
     class ImgModel {
         
-        var text :String?
-        
         let src :URL
         
-        var width: CGFloat?
+        let width: CGFloat?
         
-        var height: CGFloat?
+        let height: CGFloat?
         
-        init(text: String? = nil, src: URL, width: CGFloat? = nil, height: CGFloat? = nil) {
-            self.text = text
+        init(src: URL, width: CGFloat? = nil, height: CGFloat? = nil) {
             self.src = src
             self.width = width
             self.height = height
@@ -64,13 +61,17 @@ extension QueContentImgModel {
             var ret: [ImgModel] = []
             for node in root.allMatchNode(tagName: "img") {
                 if let src = node.attribute(named: "src"), let url = URL(string: src) {
-                    let model = ImgModel(src: url)
-                    if let width = node.attribute(named: "width") {
-                        model.width = CGFloat(Float(width)!)
+                    let width: CGFloat? = if let tmpWidth = node.attribute(named: "width") {
+                        CGFloat(Float(tmpWidth)!)
+                    } else {
+                        nil
                     }
-                    if let height = node.attribute(named: "height") {
-                        model.height = CGFloat(Float(height)!)
+                    let height: CGFloat? = if let tmpHeight = node.attribute(named: "height") {
+                        CGFloat(Float(tmpHeight)!)
+                    } else {
+                        nil
                     }
+                    let model = ImgModel(src: url, width: width, height: height)
                     print("\(NSStringFromClass(Self.self)) \(#function) url: \(model.src) width: \(String(describing: model.width)) height: \(String(describing: model.height))")
                     ret.append(model)
                 }

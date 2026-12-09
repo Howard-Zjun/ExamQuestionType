@@ -19,7 +19,6 @@ class QueContentDescribeCell: UITableViewCell {
                 make.bottom.equalToSuperview().inset(model.contentInset.bottom)
                 make.leading.equalToSuperview().inset(model.contentInset.left)
                 make.trailing.equalToSuperview().inset(model.contentInset.right)
-                make.height.equalTo(model.estimatedHeight ?? model.estimateContentHeight)
             }
         }
     }
@@ -56,12 +55,11 @@ class QueContentDescribeCell: UITableViewCell {
             make.bottom.equalToSuperview().inset(0)
             make.leading.equalToSuperview().inset(0)
             make.trailing.equalToSuperview().inset(0)
-            make.height.equalTo(100)
         }
     }
     
     override func layoutSubviews() {
         super.layoutSubviews()
-        model?.estimatedHeight = contentLabel.bounds.height
+        model?.estimatedHeight = bounds.height
     }
 }

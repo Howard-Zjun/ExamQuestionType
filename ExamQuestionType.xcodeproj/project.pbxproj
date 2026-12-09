@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		39041E1C30C992DE00419181 /* NSAttributedString+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39041E1B30C992DE00419181 /* NSAttributedString+Extension.swift */; };
 		392C59612C248CDB004FA0B1 /* QueContentDescribeCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 392C59452C248CDB004FA0B1 /* QueContentDescribeCell.swift */; };
 		392C59632C248CDB004FA0B1 /* QueContentEssayCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 392C59472C248CDB004FA0B1 /* QueContentEssayCell.swift */; };
 		392C59652C248CDB004FA0B1 /* QueContentFillBlankCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 392C59492C248CDB004FA0B1 /* QueContentFillBlankCell.swift */; };
@@ -52,6 +53,7 @@
 
 /* Begin PBXFileReference section */
 		2304F5E7ACACAD785D78BD4E /* Pods-ExamQuestionType.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExamQuestionType.debug.xcconfig"; path = "Target Support Files/Pods-ExamQuestionType/Pods-ExamQuestionType.debug.xcconfig"; sourceTree = "<group>"; };
+		39041E1B30C992DE00419181 /* NSAttributedString+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSAttributedString+Extension.swift"; sourceTree = "<group>"; };
 		392C59452C248CDB004FA0B1 /* QueContentDescribeCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QueContentDescribeCell.swift; sourceTree = "<group>"; };
 		392C59472C248CDB004FA0B1 /* QueContentEssayCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QueContentEssayCell.swift; sourceTree = "<group>"; };
 		392C59492C248CDB004FA0B1 /* QueContentFillBlankCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QueContentFillBlankCell.swift; sourceTree = "<group>"; };
@@ -210,6 +212,7 @@
 				3978D7FA3090F3CA00CFFD02 /* String+Extension.swift */,
 				3978D7FC3090F3EB00CFFD02 /* UIView+Extension.swift */,
 				3978D7FE3090F40300CFFD02 /* UIColor+Extension.swift */,
+				39041E1B30C992DE00419181 /* NSAttributedString+Extension.swift */,
 				3978D8003090F43900CFFD02 /* NSMutableAttributedString+Extension.swift */,
 				3978D8023090F44F00CFFD02 /* UITableView+Extension.swift */,
 				3978D8043090F46B00CFFD02 /* UICollectionView+Extension.swift */,
@@ -372,6 +375,7 @@
 				392C59772C248CDB004FA0B1 /* QueContentVideoModel.swift in Sources */,
 				3933FD062C3199A100B4744F /* QueContentSelectFillBlankCell.swift in Sources */,
 				3961E0B92C16F4C6009F13C4 /* AppDelegate.swift in Sources */,
+				39041E1C30C992DE00419181 /* NSAttributedString+Extension.swift in Sources */,
 				3961E10B2C16F4C6009F13C4 /* SceneDelegate.swift in Sources */,
 				392C59702C248CDB004FA0B1 /* QueContentFillBlankModel.swift in Sources */,
 				392C59752C248CDB004FA0B1 /* QueContentTableModel.swift in Sources */,

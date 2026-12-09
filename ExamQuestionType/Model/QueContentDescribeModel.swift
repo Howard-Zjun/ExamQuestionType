@@ -17,10 +17,6 @@ class QueContentDescribeModel: NSObject, QueContentModel {
     
     var estimatedHeight: CGFloat?
     
-    var estimateContentHeight: CGFloat {
-        _handleContentAttr.textHeight(textWidth: kScreenWidth - contentInset.left - contentInset.right, withFont: font)
-    }
-    
     static var fontSize: CGFloat {
         18
     }
