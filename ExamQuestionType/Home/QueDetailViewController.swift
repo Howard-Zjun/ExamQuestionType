@@ -287,11 +287,8 @@ extension QueDetailViewController: UITableViewDelegate, UITableViewDataSource {
         } else if let selectFillBlankModel = model as? QueContentSelectFillBlankModel {
             let cell = tableView.dequeueReusableCell(QueContentSelectFillBlankCell.self, indexPath: indexPath)
             cell.model = selectFillBlankModel
-            cell.contentSizeBeginChange = {
-                tableView.beginUpdates()
-            }
-            cell.contentSizeDidChange = {
-                tableView.endUpdates()
+            cell.contentSizeDidChange = { [weak self] in
+                self?.tableView.performBatchUpdates(nil)
             }
             cell.actionDidChange = { [weak self] index in
                 guard let self = self else { return }

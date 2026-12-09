@@ -3,12 +3,9 @@ import SnapKit
 
 class QueContentSelectFillBlankCell: UITableViewCell {
     
-    var contentSizeBeginChange: (() -> Void)?
     var contentSizeDidChange: (() -> Void)?
 
     var actionDidChange: ((Int) -> Void)?
-    
-    private var textViewHeight: CGFloat = 150
     
     private var observation: NSKeyValueObservation?
 
@@ -17,13 +14,11 @@ class QueContentSelectFillBlankCell: UITableViewCell {
             model.delegate = self
             
             textView.attributedText = model.resultAttributed
-            textViewHeight = model.estimatedHeight ?? textView.contentSize.height
             textView.snp.updateConstraints { make in
                 make.top.equalToSuperview().inset(model.contentInset.top)
                 make.bottom.equalToSuperview().inset(model.contentInset.bottom)
                 make.leading.equalToSuperview().inset(model.contentInset.left)
                 make.trailing.equalToSuperview().inset(model.contentInset.right)
-                make.height.equalTo(textViewHeight)
             }
         }
     }
@@ -38,6 +33,7 @@ class QueContentSelectFillBlankCell: UITableViewCell {
         textView.delegate = self
         textView.isEditable = false
         textView.linkTextAttributes = .init()
+        textView.isScrollEnabled = false // 让 textView 自动撑大 Cell
         return textView
     }()
 
@@ -59,13 +55,12 @@ class QueContentSelectFillBlankCell: UITableViewCell {
         contentView.addSubview(textView)
         textView.snp.makeConstraints { make in
             make.top.bottom.leading.trailing.equalToSuperview()
-            make.height.equalTo(textViewHeight)
         }
         observation = textView.observe(\.contentSize, options: .new) { [weak self] textView, change in
             guard let self = self else { return }
             print("\(NSStringFromClass(Self.self)) \(#function): 变化高度\(textView.contentSize)")
 
-            NSObject.cancelPreviousPerformRequests(withTarget: self)
+            NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(responseSize), object: nil)
             self.perform(#selector(responseSize), with: nil, afterDelay: 0.1)
         }
     }
@@ -77,36 +72,27 @@ class QueContentSelectFillBlankCell: UITableViewCell {
     // MARK: - target
     @objc func responseSize() {
         guard let model = model else { return }
-        model.estimatedHeight = textView.contentSize.height
-        
-        if textViewHeight != textView.contentSize.height {
-            contentSizeBeginChange?()
-            
-            textViewHeight = textView.contentSize.height
-            textView.snp.updateConstraints { make in
-                make.height.equalTo(textViewHeight)
-            }
-            
-            contentSizeDidChange?()
-        }
+        let height = ceil(textView.contentSize.height + model.contentInset.top + model.contentInset.bottom)
+        guard model.estimatedHeight != height else { return }
+        model.estimatedHeight = height
+        contentSizeDidChange?()
     }
 }
 
 // MARK: - UITextViewDelegate
 extension QueContentSelectFillBlankCell: UITextViewDelegate {
     
-    func textView(_ textView: UITextView, shouldInteractWith URL: URL, in characterRange: NSRange, interaction: UITextItemInteraction) -> Bool {
-        print("\(NSStringFromClass(Self.self)) \(#function) url: \(URL.absoluteString)")
-        if URL.absoluteString.hasPrefix(snFillBlankURLPrefix) {
-            if let str = URL.absoluteString.components(separatedBy: snSeparate).last, let index = Int(str) {
-                
-                let answer: Int? = model.getAnswer(index: index)
-                print("\(NSStringFromClass(Self.self)) \(#function) index: \(index), text: \(String(describing: answer))")
-                
-                self.actionDidChange?(index)
-            }
+    func textView(_ textView: UITextView, primaryActionFor textItem: UITextItem, defaultAction: UIAction) -> UIAction? {
+        guard case let .link(url) = textItem.content,
+              url.absoluteString.hasPrefix(snFillBlankURLPrefix),
+              let str = url.absoluteString.components(separatedBy: snSeparate).last,
+              let index = Int(str) else {
+            return nil
         }
-        return false
+
+        return UIAction { [weak self] _ in
+            self?.actionDidChange?(index)
+        }
     }
 }
 
