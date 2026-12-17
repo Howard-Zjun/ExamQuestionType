@@ -2,74 +2,6 @@
 
 一个面向英语试题的 iOS 富文本解析与原生作答示例项目。数据源来自富文本内容，客户端解析其中的结构、样式和作答标记，展示对应的题面，并收集用户答案。
 
-## 核心特性
-
-- **富文本内容拆解与模型化**：解析服务器提供的富文本，识别段落、图片、表格及作答标记，生成对应的内容模型，连接题目数据与原生界面。
-- **复杂表格解析与排版**：处理 `rowspan`、`colspan` 等合并关系，计算单元格位置和内容尺寸，将 HTML 表格转换为可交互的原生表格。
-- **富文本中的嵌入式作答**：将 `<blk>` 标记转换为题干中的可点击空位或作文输入区，让用户直接在题目内容中完成填空、选择和文本输入。
-- **多题型组合渲染**：通过题目节点与子题结构组织独立题、阅读理解和完形填空，复用文本、图片、表格和作答组件，按题型生成不同题面。
-
-## 重要组成
-
-- [HTMLDocument](ExamQuestionType/Resovler/HTMLDocument.swift)：封装 libxml2，将 HTML 解析为节点树，通过 `HTMLNode` 提供标签、文本、属性和父子节点的访问接口。
-- [QueContentResolver](ExamQuestionType/Resovler/QueContentResolver.swift)：题面解析器，遍历段落、图片、表格与作答标记，生成对应内容模型，并合并相邻的描述文本。
-- **模型层**：
-
-  - [QueContentFillBlankModel](ExamQuestionType/Model/QueContentFillBlankModel.swift)：将空位转换为可点击的富文本片段，管理焦点、答案索引、答案回写与结果展示；选择填空模型继承并复用其能力。
-  - [TableModel](ExamQuestionType/Model/QueContentTableModel.swift)：解析表格行列及跨行、跨列关系，计算单元格位置和尺寸。
-
-    等模型负责组织文字、图片、表格、填空、作文和选项的展示数据及作答状态。
-
-- **Cell 展示层**：以 [QueContentTableCell](ExamQuestionType/Cell/QueContentTableCell.swift) 为例，使用集合视图展示表格单元格，协调表格内填空交互和内容变化后的高度更新；文字、图片、填空和作文等内容由各自的 Cell 展示，并响应用户交互。
-
-## 模块流程
-
-```mermaid
-flowchart TD
-    A["题目数据<br/>富文本、题型、选项、子题"] --> B["题目模型<br/>QuestionCategory / QuestionNode"]
-    B --> C["按题型解析<br/>QueContentResolver 与各内容模型"]
-    C --> D["文本与图片<br/>样式转换、图片解析"]
-    C --> E["表格<br/>行列解析、合并单元格、尺寸计算"]
-    C --> F["作答标记与选项<br/>填空、选择、作文解析"]
-    D --> G["内容模型<br/>QueContentModel"]
-    E --> G
-    F --> G
-    G --> H["原生题面展示<br/>QueDetailViewController + 各类 Cell"]
-    H --> I["用户作答"]
-    I --> J["内容模型处理输入<br/>写回 QuestionNode.userAnswers"]
-    J --> K["更新答案展示与内容布局"]
-    K --> H
-```
-
-## 解析是怎么做的
-
-流程：**使用 libxml2 解析 HTML → 获得 HTMLNode 节点树 → 按节点类型生成内容模型 → 由对应 Cell 展示**。
-
-### 使用什么解析 HTML
-
-1. `HTMLDocument` 封装 libxml2 的 `htmlReadMemory`，将 HTML 字符串解析为原生节点树。
-2. `HTMLNode` 封装节点，提供标签名、文本、属性和子节点等读取接口。例如，`name` 获取标签名，`text` 获取文本节点内容，`attribute(named:)` 获取属性值，`children` 获取按原文顺序排列的子节点。
-3. 普通题面和作文题面由 `QueContentResolver` 从 `body`（不存在时使用根节点）开始递归遍历，根据节点类型和标签名生成对应模型。
-
-例如：
-
-```html
-<p>123<img src="image.png">456<blk></blk>789</p>
-```
-
-解析后，`p` 的子节点依次为文本 `123`、`img` 元素、文本 `456`、`blk` 元素、文本 `789`，生成模型时也遵循这一顺序。
-
-### 解析后的节点如何生成模型
-
-- **文字 → `QueContentDescribeModel`**：读取文本节点内容，根据外层 `<b>`、`<u>`、`<i>` 等标签设置字体、下划线、斜体等富文本属性，生成 `NSMutableAttributedString`，通过 `init(attr:)` 创建描述模型。`<p>` 提供段落对齐和换行，`<br>` 提供换行；相邻的描述模型由解析器合并。
-- **图片 → `QueContentImgModel`**：读取 `<img>` 的 `src`、`width`、`height`，生成保存地址和尺寸的 `ImgModel`，再创建图片内容模型。
-- **表格 → `QueContentTableModel`**：将 `<table>` 节点传入模型，由 `TableModel` 遍历表头、行和单元格，生成 `TableHeadModel`、`TableTrModel`、`TableTdModel`。读取 `rowspan`、`colspan` 计算单元格位置；单元格内部按节点顺序将文字、图片和 `<blk>` 转换为富文本、图片附件和作答片段。
-- **作答标记 → 根据题面生成内容**：普通题面的 `<blk>` 转换为 `____`，放入描述模型；作文题面的 `<blk>` 创建 `QueContentEssayModel`，关联题目和连续的答案索引。
-- **填空与选择填空 → 对应作答模型**：填空入口先尝试创建表格模型，非表格内容交给 `QueContentFillBlankModel`；选择填空由 `QueContentSelectFillBlankModel` 组织题面空位和对应选项。
-- **选择题选项 → `QueContentSelectOptionModel`**：从 `question.options` 字段读取选项数组，创建选项模型。
-
-解析器按内容顺序返回 `[QueContentModel]`，详情页根据各模型的 `cellType` 使用对应的 Cell 展示。
-
 ## 题型示例
 
 以下列出各题型的输入内容与展示截图，便于对照解析效果。
@@ -111,9 +43,86 @@ flowchart TD
 内容解析
 ![作文素材1](https://github.com/Howard-SSS/ExamQuestionType/blob/master/%E4%BD%9C%E6%96%87%E8%A7%A3%E6%9E%901.png?raw=true)
 
-## 补充说明
+## 核心特性
 
-### 表格如何做到跨行、跨列
+- **富文本内容拆解与模型化**：解析服务器提供的富文本，识别段落、图片、表格及作答标记，生成对应的内容模型，连接题目数据与原生界面。
+- **复杂表格解析与排版**：处理 `rowspan`、`colspan` 等合并关系，计算单元格位置和内容尺寸，将 HTML 表格转换为可交互的原生表格。
+- **富文本中的嵌入式作答**：将 `<blk>` 标记转换为题干中的可点击空位或作文输入区，让用户直接在题目内容中完成填空、选择和文本输入。
+- **多题型组合渲染**：通过题目节点与子题结构组织独立题、阅读理解和完形填空，复用文本、图片、表格和作答组件，按题型生成不同题面。
+
+## 重要组成
+
+- [HTMLDocument](ExamQuestionType/Resovler/HTMLDocument.swift)：封装 libxml2，将 HTML 解析为节点树，通过 `HTMLNode` 提供标签、文本、属性和父子节点的访问接口。
+- [QueContentResolver](ExamQuestionType/Resovler/QueContentResolver.swift)：题面解析器，遍历段落、图片、表格与作答标记，生成对应内容模型，并合并相邻的描述文本。
+- **模型层**：
+
+  - [QueContentFillBlankModel](ExamQuestionType/Model/QueContentFillBlankModel.swift)：将空位转换为可点击的富文本片段，管理焦点、答案索引、答案回写与结果展示；选择填空模型继承并复用其能力。
+  - [TableModel](ExamQuestionType/Model/QueContentTableModel.swift)：解析表格行列及跨行、跨列关系，计算单元格位置和尺寸。
+
+    等模型负责组织文字、图片、表格、填空、作文和选项的展示数据及作答状态。
+
+- **Cell 展示层**：以 [QueContentTableCell](ExamQuestionType/Cell/QueContentTableCell.swift) 为例，使用集合视图展示表格单元格，协调表格内填空交互和内容变化后的高度更新；文字、图片、填空和作文等内容由各自的 Cell 展示，并响应用户交互。
+
+## 模块流程
+
+```mermaid
+flowchart TD
+    A["题目数据<br/>富文本、题型、选项、子题"] --> B["题目模型<br/>QuestionCategory / QuestionNode"]
+    B --> C["按题型解析<br/>QueContentResolver 与各内容模型"]
+    C --> D["文本与图片<br/>样式转换、图片解析"]
+    C --> E["表格<br/>行列解析、合并单元格、尺寸计算"]
+    C --> F["作答标记与选项<br/>填空、选择、作文解析"]
+    D --> G["内容模型<br/>QueContentModel"]
+    E --> G
+    F --> G
+    G --> H["原生题面展示<br/>QueDetailViewController + 各类 Cell"]
+    H --> I["用户作答"]
+    I --> J["内容模型处理输入<br/>写回 QuestionNode.userAnswers"]
+    J --> K["更新答案展示与内容布局"]
+    K --> H
+```
+
+## HTML 解析实现
+
+流程：**使用 libxml2 解析 HTML → 获得 HTMLNode 节点树 → 按节点类型生成内容模型 → 由对应 Cell 展示**。
+
+1. `HTMLDocument` 封装 libxml2 的 `htmlReadMemory`，将 HTML 字符串解析为原生节点树。
+2. `HTMLNode` 封装节点，提供标签名、文本、属性和子节点等读取接口。例如，`name` 获取标签名，`text` 获取文本节点内容，`attribute(named:)` 获取属性值，`children` 获取按原文顺序排列的子节点。
+3. 普通题面和作文题面由 `QueContentResolver` 从 `body`（不存在时使用根节点）开始递归遍历，根据节点类型和标签名生成对应模型。
+
+例如：
+
+```html
+<p>123<img src="image.png">456<blk></blk>789</p>
+```
+
+解析后，`p` 的子节点依次为文本 `123`、`img` 元素、文本 `456`、`blk` 元素、文本 `789`，生成模型时也遵循这一顺序。
+
+## 原生作答实现
+
+### 文本模型（`QueContentDescribeModel`）
+
+通过 `QueContentDescribeModel(html:)` 创建模型时，先将 HTML 解析为节点树。文本节点生成带默认字体、行距和段间距的富文本。元素节点递归取得子节点返回的富文本，按原文顺序合并，再对合并结果应用当前标签的样式。
+
+`<b>` 和 `<strong>` 把文字设为粗体，`<i>` 和 `<em>` 设置斜体，`<u>` 添加下划线。`<a>` 用文字颜色和下划线呈现链接样式。`<sup>` 缩小字号并抬高基线，`<sub>` 缩小字号并沿用默认基线偏移。
+
+节点带有 `align` 属性时，模型在合并子节点内容后设置对齐方式，支持左对齐、居中、右对齐和两端对齐。`<p>` 在后面还有内容且当前段落未以换行结尾时补一个换行，`<br>` 直接插入换行。
+
+### 图片模型（`QueContentImgModel`）
+
+遇到 `<img>` 时，解析器将 `src` 转成 URL，并读取可选的 `width` 和 `height`，保存到 `ImgModel` 后再封装为图片内容模型。填空题干或表格单元格中的图片以附件形式放入对应的富文本。
+
+### 填空模型（`QueContentFillBlankModel`）
+
+填空题入口先尝试创建表格模型，其他填空题则依序将文字、图片附件和 `<blk>` 生成的下划线空位拼成富文本。每个空按出现顺序编号，并通过富文本的 `.link` 绑定编号。模型按编号恢复已有答案，无答案时显示占位，编辑后按同一编号回写答案。
+
+### 表格模型（`QueContentTableModel`）
+
+解析器将 `<table>` 节点交给表格模型。`TableModel` 按原文顺序读取表头、行和单元格，分别生成 `TableHeadModel`、`TableTrModel` 和 `TableTdModel`。单元格记录 `rowspan` 和 `colspan`，供布局计算其起始位置和覆盖范围。
+
+单元格内部继续按节点顺序生成富文本、图片附件和作答片段。整张表共用一个填空索引，即使进入新行或新单元格，编号也会继续递增，对应题目的作答记录。
+
+#### 跨行与跨列
 
 核心是用数组 `barrierArr` 记录每一列的占位情况，数值表示该列还被跨行单元格占用多少行。
 
@@ -123,3 +132,7 @@ flowchart TD
 4. 检查障碍时只读取计数，每行处理结束后统一将正数计数减一；计数归零后，该列在下一行恢复可用。
 
 这样，后续单元格会避开已有的合并区域，新的跨行、跨列单元格又会补充占位记录，从而确定各单元格的位置。
+
+### 作文模型（`QueContentEssayModel`）
+
+遍历作文题面时，每遇到一个 `<blk>`，就用当前题目和答案索引创建独立的作文模型，并推进索引。题干与作答区域按原文顺序输出。
