@@ -5,7 +5,6 @@ import XCTest
 final class TableLayoutTests: XCTestCase {
 
     // MARK: - 夹具
-
     private func makeQuestion() -> QuestionNode {
         QuestionNode(videoUrl: nil,
                      voiceUrl: nil,
@@ -25,7 +24,6 @@ final class TableLayoutTests: XCTestCase {
     }
 
     // MARK: - 跨行占位
-
     func testRowspanPushesNextRowCellToSecondColumn() throws {
         // 第一行 A 跨两行：第二行只有一个 C，必须让到第 2 列
         let model = try makeTableModel("""
