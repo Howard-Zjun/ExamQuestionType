@@ -9,10 +9,6 @@ import UIKit
 
 class QueContentSelectFillBlankModel: QueContentFillBlankModel {
 
-    override var cellType: UITableViewCell.Type {
-        QueContentSelectFillBlankCell.self
-    }
-    
     // 选项
     let options: [[String]]
     

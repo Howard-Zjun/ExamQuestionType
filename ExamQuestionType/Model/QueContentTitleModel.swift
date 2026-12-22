@@ -9,10 +9,6 @@ import UIKit
 
 class QueContentTitleModel: NSObject, QueContentModel {
 
-    var cellType: UITableViewCell.Type {
-        QueContentTitleCell.self
-    }
-    
     var contentInset: UIEdgeInsets = .init(top: 5, left: 18, bottom: 5, right: 18)
     
     var estimatedHeight: CGFloat?

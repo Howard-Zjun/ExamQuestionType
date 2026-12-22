@@ -9,10 +9,6 @@ import UIKit
 
 class QueContentVideoModel: NSObject, QueContentModel {
 
-    var cellType: UITableViewCell.Type {
-        QueContentVideoCell.self
-    }
-    
     var contentInset: UIEdgeInsets = .zero
     
     var estimatedHeight: CGFloat?

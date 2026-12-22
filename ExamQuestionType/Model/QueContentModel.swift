@@ -14,8 +14,6 @@ protocol QueContentModelDelegate: NSObjectProtocol {
 
 protocol QueContentModel {
 
-    var cellType: UITableViewCell.Type { get }
-    
     var contentInset: UIEdgeInsets { set get } 
     
     var estimatedHeight: CGFloat? { get set }

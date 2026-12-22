@@ -10,10 +10,6 @@ import AVFoundation
 
 class QueContentVoiceModel: NSObject, QueContentModel {
 
-    var cellType: UITableViewCell.Type {
-        QueContentVoiceCell.self
-    }
-    
     var contentInset: UIEdgeInsets = .zero
     
     var estimatedHeight: CGFloat?

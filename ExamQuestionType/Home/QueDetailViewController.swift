@@ -25,9 +25,9 @@ class QueDetailViewController: UIViewController {
     
     var models: [QueContentModel] = [] {
         didSet {
+            registerCellsIfNeeded()
+            
             for model in models {
-                tableView.register(model.cellType)
-                
                 if let selectFillBlankModel = model as? QueContentSelectFillBlankModel {
                     selectFillBlankModel.delegate = self
                 } else if let fillBlankModel = model as? QueContentFillBlankModel {
@@ -42,6 +42,70 @@ class QueDetailViewController: UIViewController {
     }
     
     var tapGesture: UITapGestureRecognizer?
+    
+    /// 单元绑定表
+    let cellRegistry = QueContentCellRegistry()
+    
+    private var didRegisterCells = false
+    
+    private func registerCellsIfNeeded() {
+        guard !didRegisterCells else { return }
+        didRegisterCells = true
+        registerCells()
+        cellRegistry.registerAll(into: tableView)
+    }
+    
+    private func registerCells() {
+        cellRegistry.register(QueContentTitleModel.self, QueContentTitleCell.self)
+        cellRegistry.register(QueContentDescribeModel.self, QueContentDescribeCell.self)
+        cellRegistry.register(QueContentSelectOptionModel.self, QueContentSelectOptionCell.self)
+        cellRegistry.register(QueContentVideoModel.self, QueContentVideoCell.self)
+        cellRegistry.register(QueContentVoiceModel.self, QueContentVoiceCell.self)
+        cellRegistry.register(QueContentTableModel.self, QueContentTableCell.self)
+        
+        cellRegistry.register(QueContentImgModel.self, QueContentImgCell.self) { [weak self] cell, _, _ in
+            cell.contentSizeDidChange = { [weak self] in
+                self?.tableView.performBatchUpdates(nil)
+            }
+        }
+        
+        cellRegistry.register(QueContentFillBlankModel.self, QueContentFillBlankCell.self) { [weak self] cell, _, _ in
+            cell.contentSizeDidChange = { [weak self] in
+                self?.tableView.performBatchUpdates(nil)
+            }
+        }
+        
+        cellRegistry.register(QueContentSelectFillBlankModel.self, QueContentSelectFillBlankCell.self) { [weak self] cell, _, _ in
+            cell.contentSizeDidChange = { [weak self] in
+                self?.tableView.performBatchUpdates(nil)
+            }
+            cell.actionDidChange = { [weak self] index in
+                guard let self = self else { return }
+                optionView.isHidden = false
+                toSubject(index: index)
+            }
+        }
+        
+        cellRegistry.register(QueContentEssayModel.self, QueContentEssayCell.self) { [weak self] cell, model, indexPath in
+            cell.indexPath = indexPath
+            cell.contentSizeDidChange = { [weak self] in
+                self?.tableView.beginUpdates()
+                self?.tableView.endUpdates()
+            }
+            cell.actionDidChange = { [weak self] tempIndexPath in
+                guard let self = self else { return }
+                for (tempIndex, model) in models.enumerated() {
+                    if let enterModel = model as? QueContentEssayModel {
+                        enterModel.isFocuns = tempIndex == tempIndexPath.row
+                    }
+                }
+            }
+            cell.textDidChange = { text in
+                model.setAnswer(text: text)
+            }
+        }
+        
+    }
     
     // MARK: - view
     lazy var tableView: UITableView = {
@@ -253,89 +317,13 @@ extension QueDetailViewController: UITableViewDelegate, UITableViewDataSource {
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let model = models[indexPath.row]
-        if let titleModel = model as? QueContentTitleModel {
-            let cell = tableView.dequeueReusableCell(QueContentTitleCell.self, indexPath: indexPath)
-            cell.model = titleModel
-            cell.selectionStyle = .none
-            return cell
-        } else if let describeModel = model as? QueContentDescribeModel {
-            let cell = tableView.dequeueReusableCell(QueContentDescribeCell.self, indexPath: indexPath)
-            cell.model = describeModel
-            cell.selectionStyle = .none
-            return cell
-        } else if let essayModel = model as? QueContentEssayModel {
-            let cell = tableView.dequeueReusableCell(QueContentEssayCell.self, indexPath: indexPath)
-            cell.indexPath = indexPath
-            cell.model = essayModel
-            cell.contentSizeDidChange = { [weak self] in
-                self?.tableView.beginUpdates()
-                self?.tableView.endUpdates()
-            }
-            cell.actionDidChange = { [weak self] tempIndexPath in
-                guard let self = self else { return }
-                for (tempIndex, model) in models.enumerated() {
-                    if let enterModel = model as? QueContentEssayModel {
-                        enterModel.isFocuns = tempIndex == tempIndexPath.row
-                    }
-                }
-            }
-            cell.textDidChange = { text in
-                essayModel.setAnswer(text: text)
-            }
-            cell.selectionStyle = .none
-            return cell
-        } else if let selectFillBlankModel = model as? QueContentSelectFillBlankModel {
-            let cell = tableView.dequeueReusableCell(QueContentSelectFillBlankCell.self, indexPath: indexPath)
-            cell.model = selectFillBlankModel
-            cell.contentSizeDidChange = { [weak self] in
-                self?.tableView.performBatchUpdates(nil)
-            }
-            cell.actionDidChange = { [weak self] index in
-                guard let self = self else { return }
-                optionView.isHidden = false
-                toSubject(index: index)
-            }
-            cell.selectionStyle = .none
-            return cell
-        } else if let fillBlankModel = model as? QueContentFillBlankModel {
-            let cell = tableView.dequeueReusableCell(QueContentFillBlankCell.self, indexPath: indexPath)
-            cell.model = fillBlankModel
-            cell.contentSizeDidChange = { [weak self] in
-                self?.tableView.performBatchUpdates(nil)
-            }
-            cell.selectionStyle = .none
-            return cell
-        } else if let imgModel = model as? QueContentImgModel {
-            let cell = tableView.dequeueReusableCell(QueContentImgCell.self, indexPath: indexPath)
-            cell.model = imgModel
-            cell.contentSizeDidChange = { [weak self] in
-                self?.tableView.performBatchUpdates(nil)
-            }
-            cell.selectionStyle = .none
-            return cell
-        } else if let tableModel = model as? QueContentTableModel {
-            let cell = tableView.dequeueReusableCell(QueContentTableCell.self, indexPath: indexPath)
-            cell.model = tableModel
-            cell.selectionStyle = .none
-            return cell
-        } else if let videoModel = model as? QueContentVideoModel {
-            let cell = tableView.dequeueReusableCell(QueContentVideoCell.self, indexPath: indexPath)
-            cell.model = videoModel
-            cell.selectionStyle = .none
-            return cell
-        } else if let voiceModel = model as? QueContentVoiceModel {
-            let cell = tableView.dequeueReusableCell(QueContentVoiceCell.self, indexPath: indexPath)
-            cell.model = voiceModel
-            cell.selectionStyle = .none
-            return cell
-        } else if let selectOptionModel = model as? QueContentSelectOptionModel {
-            let cell = tableView.dequeueReusableCell(QueContentSelectOptionCell.self, indexPath: indexPath)
-            cell.model = selectOptionModel
-            cell.selectionStyle = .none
-            return cell
+        guard let binding = cellRegistry.binding(for: model) else {
+            assertionFailure("\(type(of: model)) 没有注册渲染单元")
+            return UITableViewCell()
         }
-        
-        return UITableViewCell()
+        let cell = tableView.dequeueReusableCell(withIdentifier: binding.reuseID, for: indexPath)
+        binding.render(cell, model, indexPath)
+        return cell
     }
     
     func tableView(_ tableView: UITableView, estimatedHeightForRowAt indexPath: IndexPath) -> CGFloat {

@@ -9,10 +9,6 @@ import UIKit
 
 class QueContentEssayModel: NSObject, QueContentModel {
 
-    var cellType: UITableViewCell.Type {
-        QueContentEssayCell.self
-    }
-    
     var contentInset: UIEdgeInsets = .init(top: 10, left: 18, bottom: 0, right: 18)
     
     var estimatedHeight: CGFloat?

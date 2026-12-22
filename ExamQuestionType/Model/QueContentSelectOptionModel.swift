@@ -9,10 +9,6 @@ import UIKit
 
 class QueContentSelectOptionModel: NSObject, QueContentModel {
 
-    var cellType: UITableViewCell.Type {
-        QueContentSelectOptionCell.self
-    }
-    
     var contentInset: UIEdgeInsets = .init(top: 10, left: 18, bottom: 0, right: 18)
     
     var estimatedHeight: CGFloat?

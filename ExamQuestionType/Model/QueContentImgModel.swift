@@ -9,10 +9,6 @@ import UIKit
 
 class QueContentImgModel: NSObject, QueContentModel {
 
-    var cellType: UITableViewCell.Type {
-        QueContentImgCell.self
-    }
-    
     var contentInset: UIEdgeInsets = .init(top: 0, left: 18, bottom: 0, right: 18)
     
     var estimatedHeight: CGFloat?

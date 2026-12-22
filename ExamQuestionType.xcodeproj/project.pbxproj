@@ -30,6 +30,7 @@
 		392C597C2C248E3C004FA0B1 /* QuestionNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 392C597B2C248E3C004FA0B1 /* QuestionNode.swift */; };
 		3933FD022C31299900B4744F /* QueDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3933FD012C31299900B4744F /* QueDetailViewController.swift */; };
 		3933FD062C3199A100B4744F /* QueContentSelectFillBlankCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3933FD032C3199A100B4744F /* QueContentSelectFillBlankCell.swift */; };
+		A10000012D00000100ABCDEF /* QueContentCellRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000002D00000100ABCDEF /* QueContentCellRegistry.swift */; };
 		3946C4602C3C49C800AF7DBA /* QueContentSelectOptionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3946C45F2C3C49C800AF7DBA /* QueContentSelectOptionModel.swift */; };
 		3946C4622C3C4AEC00AF7DBA /* QueContentSelectOptionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3946C4612C3C4AEC00AF7DBA /* QueContentSelectOptionCell.swift */; };
 		39528A9D2C27F6FC005AEA5A /* Tool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39528A9C2C27F6FC005AEA5A /* Tool.swift */; };
@@ -76,6 +77,7 @@
 		392C597B2C248E3C004FA0B1 /* QuestionNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionNode.swift; sourceTree = "<group>"; };
 		3933FD012C31299900B4744F /* QueDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueDetailViewController.swift; sourceTree = "<group>"; };
 		3933FD032C3199A100B4744F /* QueContentSelectFillBlankCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueContentSelectFillBlankCell.swift; sourceTree = "<group>"; };
+		A10000002D00000100ABCDEF /* QueContentCellRegistry.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QueContentCellRegistry.swift; sourceTree = "<group>"; };
 		3946C45F2C3C49C800AF7DBA /* QueContentSelectOptionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueContentSelectOptionModel.swift; sourceTree = "<group>"; };
 		3946C4612C3C4AEC00AF7DBA /* QueContentSelectOptionCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueContentSelectOptionCell.swift; sourceTree = "<group>"; };
 		39528A9C2C27F6FC005AEA5A /* Tool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tool.swift; sourceTree = "<group>"; };
@@ -135,6 +137,7 @@
 				392C59512C248CDB004FA0B1 /* QueContentVoiceCell.swift */,
 				3933FD032C3199A100B4744F /* QueContentSelectFillBlankCell.swift */,
 				3946C4612C3C4AEC00AF7DBA /* QueContentSelectOptionCell.swift */,
+				A10000002D00000100ABCDEF /* QueContentCellRegistry.swift */,
 			);
 			path = Cell;
 			sourceTree = "<group>";
@@ -363,6 +366,7 @@
 				A62810280000000000000011 /* HTMLDocument.swift in Sources */,
 				39528A9D2C27F6FC005AEA5A /* Tool.swift in Sources */,
 				392C59612C248CDB004FA0B1 /* QueContentDescribeCell.swift in Sources */,
+				A10000012D00000100ABCDEF /* QueContentCellRegistry.swift in Sources */,
 				392C59672C248CDB004FA0B1 /* QueContentImgCell.swift in Sources */,
 				3978D7FB3090F3CA00CFFD02 /* String+Extension.swift in Sources */,
 				392C59722C248CDB004FA0B1 /* QueContentModel.swift in Sources */,
