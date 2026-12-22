@@ -30,7 +30,6 @@
 		392C597C2C248E3C004FA0B1 /* QuestionNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 392C597B2C248E3C004FA0B1 /* QuestionNode.swift */; };
 		3933FD022C31299900B4744F /* QueDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3933FD012C31299900B4744F /* QueDetailViewController.swift */; };
 		3933FD062C3199A100B4744F /* QueContentSelectFillBlankCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3933FD032C3199A100B4744F /* QueContentSelectFillBlankCell.swift */; };
-		A10000012D00000100ABCDEF /* QueContentCellRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000002D00000100ABCDEF /* QueContentCellRegistry.swift */; };
 		3946C4602C3C49C800AF7DBA /* QueContentSelectOptionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3946C45F2C3C49C800AF7DBA /* QueContentSelectOptionModel.swift */; };
 		3946C4622C3C4AEC00AF7DBA /* QueContentSelectOptionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3946C4612C3C4AEC00AF7DBA /* QueContentSelectOptionCell.swift */; };
 		39528A9D2C27F6FC005AEA5A /* Tool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39528A9C2C27F6FC005AEA5A /* Tool.swift */; };
@@ -48,9 +47,24 @@
 		3978D8053090F46B00CFFD02 /* UICollectionView+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3978D8043090F46B00CFFD02 /* UICollectionView+Extension.swift */; };
 		3978D80D3093B0E500CFFD02 /* SelectFillBlankOptionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3978D80C3093B0E500CFFD02 /* SelectFillBlankOptionCell.swift */; };
 		43F559DB471844C201059544 /* Pods_ExamQuestionType.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 725A4BE1FC83902F33878E2F /* Pods_ExamQuestionType.framework */; };
+		A10000012D00000100ABCDEF /* QueContentCellRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000002D00000100ABCDEF /* QueContentCellRegistry.swift */; };
 		A62810280000000000000011 /* HTMLDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = A62810280000000000000012 /* HTMLDocument.swift */; };
 		A62910300000000000000001 /* QueContentResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A62910300000000000000002 /* QueContentResolver.swift */; };
+		E3FB045A01E43F55E2F8E431 /* CellEventTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3FB045A01E43F55E2F8E441 /* CellEventTests.swift */; };
+		E3FB045A01E43F55E2F8E432 /* CellRegistryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3FB045A01E43F55E2F8E442 /* CellRegistryTests.swift */; };
+		E3FB045A01E43F55E2F8E433 /* HTMLDocumentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3FB045A01E43F55E2F8E443 /* HTMLDocumentTests.swift */; };
+		E3FB045A01E43F55E2F8E434 /* TableLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3FB045A01E43F55E2F8E444 /* TableLayoutTests.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		E3FB045A01E43F55E2F8E428 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3961E0AD2C16F4C6009F13C4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3961E0B42C16F4C6009F13C4;
+			remoteInfo = ExamQuestionType;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		2304F5E7ACACAD785D78BD4E /* Pods-ExamQuestionType.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExamQuestionType.debug.xcconfig"; path = "Target Support Files/Pods-ExamQuestionType/Pods-ExamQuestionType.debug.xcconfig"; sourceTree = "<group>"; };
@@ -77,7 +91,6 @@
 		392C597B2C248E3C004FA0B1 /* QuestionNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionNode.swift; sourceTree = "<group>"; };
 		3933FD012C31299900B4744F /* QueDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueDetailViewController.swift; sourceTree = "<group>"; };
 		3933FD032C3199A100B4744F /* QueContentSelectFillBlankCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueContentSelectFillBlankCell.swift; sourceTree = "<group>"; };
-		A10000002D00000100ABCDEF /* QueContentCellRegistry.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QueContentCellRegistry.swift; sourceTree = "<group>"; };
 		3946C45F2C3C49C800AF7DBA /* QueContentSelectOptionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueContentSelectOptionModel.swift; sourceTree = "<group>"; };
 		3946C4612C3C4AEC00AF7DBA /* QueContentSelectOptionCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueContentSelectOptionCell.swift; sourceTree = "<group>"; };
 		39528A9C2C27F6FC005AEA5A /* Tool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tool.swift; sourceTree = "<group>"; };
@@ -98,8 +111,14 @@
 		3978D8043090F46B00CFFD02 /* UICollectionView+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UICollectionView+Extension.swift"; sourceTree = "<group>"; };
 		3978D80C3093B0E500CFFD02 /* SelectFillBlankOptionCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectFillBlankOptionCell.swift; sourceTree = "<group>"; };
 		725A4BE1FC83902F33878E2F /* Pods_ExamQuestionType.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_ExamQuestionType.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000002D00000100ABCDEF /* QueContentCellRegistry.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QueContentCellRegistry.swift; sourceTree = "<group>"; };
 		A62810280000000000000012 /* HTMLDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTMLDocument.swift; sourceTree = "<group>"; };
 		A62910300000000000000002 /* QueContentResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueContentResolver.swift; sourceTree = "<group>"; };
+		E3FB045A01E43F55E2F8E429 /* ExamQuestionTypeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ExamQuestionTypeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E3FB045A01E43F55E2F8E441 /* CellEventTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CellEventTests.swift; sourceTree = "<group>"; };
+		E3FB045A01E43F55E2F8E442 /* CellRegistryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CellRegistryTests.swift; sourceTree = "<group>"; };
+		E3FB045A01E43F55E2F8E443 /* HTMLDocumentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTMLDocumentTests.swift; sourceTree = "<group>"; };
+		E3FB045A01E43F55E2F8E444 /* TableLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableLayoutTests.swift; sourceTree = "<group>"; };
 		FD3F75EAAAB38440DD2303BD /* Pods-ExamQuestionType.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExamQuestionType.release.xcconfig"; path = "Target Support Files/Pods-ExamQuestionType/Pods-ExamQuestionType.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -164,6 +183,7 @@
 			isa = PBXGroup;
 			children = (
 				3961E0B72C16F4C6009F13C4 /* ExamQuestionType */,
+				E3FB045A01E43F55E2F8E42A /* ExamQuestionTypeTests */,
 				3961E0B62C16F4C6009F13C4 /* Products */,
 				3961E10A2C1702E6009F13C4 /* Frameworks */,
 				10901DEB45C1D2BCC283ED21 /* Pods */,
@@ -174,6 +194,7 @@
 			isa = PBXGroup;
 			children = (
 				3961E0B52C16F4C6009F13C4 /* ExamQuestionType.app */,
+				E3FB045A01E43F55E2F8E429 /* ExamQuestionTypeTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -241,6 +262,17 @@
 			path = Resovler;
 			sourceTree = "<group>";
 		};
+		E3FB045A01E43F55E2F8E42A /* ExamQuestionTypeTests */ = {
+			isa = PBXGroup;
+			children = (
+				E3FB045A01E43F55E2F8E441 /* CellEventTests.swift */,
+				E3FB045A01E43F55E2F8E442 /* CellRegistryTests.swift */,
+				E3FB045A01E43F55E2F8E443 /* HTMLDocumentTests.swift */,
+				E3FB045A01E43F55E2F8E444 /* TableLayoutTests.swift */,
+			);
+			path = ExamQuestionTypeTests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -263,6 +295,22 @@
 			productReference = 3961E0B52C16F4C6009F13C4 /* ExamQuestionType.app */;
 			productType = "com.apple.product-type.application";
 		};
+		E3FB045A01E43F55E2F8E427 /* ExamQuestionTypeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E3FB045A01E43F55E2F8E42E /* Build configuration list for PBXNativeTarget "ExamQuestionTypeTests" */;
+			buildPhases = (
+				E3FB045A01E43F55E2F8E42B /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E3FB045A01E43F55E2F8E42C /* PBXTargetDependency */,
+			);
+			name = ExamQuestionTypeTests;
+			productName = ExamQuestionTypeTests;
+			productReference = E3FB045A01E43F55E2F8E429 /* ExamQuestionTypeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -276,6 +324,9 @@
 					3961E0B42C16F4C6009F13C4 = {
 						CreatedOnToolsVersion = 15.4;
 						LastSwiftMigration = 1540;
+					};
+					E3FB045A01E43F55E2F8E427 = {
+						TestTargetID = 3961E0B42C16F4C6009F13C4;
 					};
 				};
 			};
@@ -293,6 +344,7 @@
 			projectRoot = "";
 			targets = (
 				3961E0B42C16F4C6009F13C4 /* ExamQuestionType */,
+				E3FB045A01E43F55E2F8E427 /* ExamQuestionTypeTests */,
 			);
 		};
 /* End PBXProject section */
@@ -403,7 +455,26 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E3FB045A01E43F55E2F8E42B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E3FB045A01E43F55E2F8E431 /* CellEventTests.swift in Sources */,
+				E3FB045A01E43F55E2F8E432 /* CellRegistryTests.swift in Sources */,
+				E3FB045A01E43F55E2F8E433 /* HTMLDocumentTests.swift in Sources */,
+				E3FB045A01E43F55E2F8E434 /* TableLayoutTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E3FB045A01E43F55E2F8E42C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3961E0B42C16F4C6009F13C4 /* ExamQuestionType */;
+			targetProxy = E3FB045A01E43F55E2F8E428 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		3961E0BE2C16F4C6009F13C4 /* Main.storyboard */ = {
@@ -609,6 +680,40 @@
 			};
 			name = Release;
 		};
+		E3FB045A01E43F55E2F8E42F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2304F5E7ACACAD785D78BD4E /* Pods-ExamQuestionType.debug.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 43X9H5CSF2;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				PRODUCT_BUNDLE_IDENTIFIER = com.HowardExplore.ExamQuestionTypeTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ExamQuestionType.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ExamQuestionType";
+			};
+			name = Debug;
+		};
+		E3FB045A01E43F55E2F8E430 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = FD3F75EAAAB38440DD2303BD /* Pods-ExamQuestionType.release.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 43X9H5CSF2;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				PRODUCT_BUNDLE_IDENTIFIER = com.HowardExplore.ExamQuestionTypeTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ExamQuestionType.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ExamQuestionType";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -626,6 +731,15 @@
 			buildConfigurations = (
 				3961E0CA2C16F4C8009F13C4 /* Debug */,
 				3961E0CB2C16F4C8009F13C4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E3FB045A01E43F55E2F8E42E /* Build configuration list for PBXNativeTarget "ExamQuestionTypeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E3FB045A01E43F55E2F8E42F /* Debug */,
+				E3FB045A01E43F55E2F8E430 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

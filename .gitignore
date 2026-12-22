@@ -1,3 +1,4 @@
 xcuserdata/
 *.xcworkspacedata
 *.xcscheme
+!/ExamQuestionType.xcodeproj/xcshareddata/xcschemes/ExamQuestionType.xcscheme
