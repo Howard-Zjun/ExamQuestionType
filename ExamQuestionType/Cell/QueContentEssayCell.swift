@@ -8,7 +8,7 @@
 import UIKit
 import SnapKit
 
-class QueContentEssayCell: UITableViewCell {
+class QueContentEssayCell: UITableViewCell, QueContentRenderingCell {
 
     // 内容变化，通知外部调整单元高度
     var contentSizeWillChange: (() -> Void)?
@@ -24,8 +24,14 @@ class QueContentEssayCell: UITableViewCell {
     
     private var initHeight: CGFloat { 60 }
     
-    var model: QueContentEssayModel! {
+    /// 唯一写入入口：渲染模型
+    func render(_ model: QueContentEssayModel) {
+        self.model = model
+    }
+    
+    private(set) var model: QueContentEssayModel? {
         didSet {
+            guard let model = model else { return }
             textView.isSelectable = !model.isResult
             textView.isUserInteractionEnabled = !model.isResult
             textView.text = model.getAnswer()
@@ -102,7 +108,7 @@ class QueContentEssayCell: UITableViewCell {
     
     func set(content: String) {
         textView.text = content
-        model.setAnswer(text: content)
+        model?.setAnswer(text: content)
     }
 }
 

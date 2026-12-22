@@ -8,10 +8,16 @@
 import UIKit
 import SnapKit
 
-class QueContentSelectOptionCell: UITableViewCell {
+class QueContentSelectOptionCell: UITableViewCell, QueContentRenderingCell {
 
-    var model: QueContentSelectOptionModel! {
+    /// 唯一写入入口：渲染模型
+    func render(_ model: QueContentSelectOptionModel) {
+        self.model = model
+    }
+    
+    private(set) var model: QueContentSelectOptionModel? {
         didSet {
+            guard let model = model else { return }
             stackView.snp.updateConstraints { make in
                 make.top.equalToSuperview().inset(model.contentInset.top)
                 make.bottom.equalToSuperview().inset(model.contentInset.bottom)
@@ -50,6 +56,7 @@ class QueContentSelectOptionCell: UITableViewCell {
 private extension QueContentSelectOptionCell {
 
     func reloadOptions() {
+        guard let model = model else { return }
         for view in stackView.arrangedSubviews {
             stackView.removeArrangedSubview(view)
             view.removeFromSuperview()
@@ -93,13 +100,14 @@ private extension QueContentSelectOptionCell {
     }
 
     @objc func selectOption(_ sender: UIControl) {
-        model.selectIndex = sender.tag
+        model?.selectIndex = sender.tag
         updateSelection()
     }
 
     func updateSelection() {
+        let selectIndex = model?.selectIndex
         for row in stackView.arrangedSubviews {
-            row.backgroundColor = model.selectIndex == row.tag ? .blue : .white
+            row.backgroundColor = selectIndex == row.tag ? .blue : .white
         }
     }
 }

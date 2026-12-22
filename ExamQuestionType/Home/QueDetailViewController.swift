@@ -339,10 +339,10 @@ extension QueDetailViewController: QueContentModelDelegate {
         for (index, contentModel) in models.enumerated() {
             if let obj1 = model as? QueContentFillBlankModel, let obj2 = contentModel as? QueContentFillBlankModel, obj1 == obj2 {
                 let cell = tableView.cellForRow(at: .init(row: index, section: 0)) as? QueContentFillBlankCell
-                cell?.model = obj2
+                cell?.render(obj2)
             } else if let obj1 = model as? QueContentSelectFillBlankModel, let obj2 = contentModel as? QueContentSelectFillBlankModel, obj1 == obj2 {
                 let cell = tableView.cellForRow(at: .init(row: index, section: 0)) as? QueContentSelectFillBlankCell
-                cell?.model = obj2
+                cell?.render(obj2)
             } else if let obj1 = model as? QueContentTableModel, let obj2 = contentModel as? QueContentTableModel, obj1 == obj2 {
                 obj2.tableModel.adjustSize(contentWidth: kScreenWidth - obj2.contentInset.left - obj2.contentInset.right)
                 
@@ -392,7 +392,7 @@ extension QueDetailViewController: UICollectionViewDelegateFlowLayout, UICollect
                     selectFillBlankModel.setAnswer(text: Tool.positionToLetter(position: position))
                     
                     let selectFillBlankCell = tableView.cellForRow(at: .init(row: index, section: 0)) as? QueContentSelectFillBlankCell
-                    selectFillBlankCell?.model = selectFillBlankModel
+                    selectFillBlankCell?.render(selectFillBlankModel)
                     
                     toSubject(index: index + 1)
                 }
@@ -436,7 +436,7 @@ extension QueDetailViewController: UICollectionViewDelegateFlowLayout, UICollect
                 selectFillBlankModel.focunsIndex = index
                 
                 let selectFillBlankCell = tableView.cellForRow(at: .init(row: index, section: 0)) as? QueContentSelectFillBlankCell
-                selectFillBlankCell?.model = selectFillBlankModel
+                selectFillBlankCell?.render(selectFillBlankModel)
                 
                 
                 if let lastFocusIndex = lastFocusIndex {
@@ -467,7 +467,7 @@ extension QueDetailViewController: UICollectionViewDelegateFlowLayout, UICollect
                     selectFillBlankModel.focunsIndex = item
                     
                     let selectFillBlankCell = tableView.cellForRow(at: .init(row: index, section: 0)) as? QueContentSelectFillBlankCell
-                    selectFillBlankCell?.model = selectFillBlankModel
+                    selectFillBlankCell?.render(selectFillBlankModel)
                     
                     optionCollectionView.reloadItems(at: [.init(item: item, section: 0)])
                     

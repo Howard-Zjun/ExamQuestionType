@@ -7,10 +7,16 @@
 
 import UIKit
 
-class QueContentTitleCell: UITableViewCell {
+class QueContentTitleCell: UITableViewCell, QueContentRenderingCell {
     
-    var model: QueContentTitleModel! {
+    /// 唯一写入入口：渲染模型
+    func render(_ model: QueContentTitleModel) {
+        self.model = model
+    }
+    
+    private(set) var model: QueContentTitleModel? {
         didSet {
+            guard let model = model else { return }
             titleLab.text = model.title
             qsTitleLab.text = model.qstTitle
             titleLab.snp.updateConstraints { make in

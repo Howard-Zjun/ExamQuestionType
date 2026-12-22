@@ -1,7 +1,7 @@
 import UIKit
 import SnapKit
 
-class QueContentSelectFillBlankCell: UITableViewCell {
+class QueContentSelectFillBlankCell: UITableViewCell, QueContentRenderingCell {
     
     var contentSizeDidChange: (() -> Void)?
 
@@ -9,8 +9,14 @@ class QueContentSelectFillBlankCell: UITableViewCell {
     
     private var observation: NSKeyValueObservation?
 
-    var model: QueContentSelectFillBlankModel! {
+    /// 唯一写入入口：渲染模型
+    func render(_ model: QueContentSelectFillBlankModel) {
+        self.model = model
+    }
+    
+    private(set) var model: QueContentSelectFillBlankModel? {
         didSet {
+            guard let model = model else { return }
             model.delegate = self
             
             textView.attributedText = model.resultAttributed
@@ -100,6 +106,7 @@ extension QueContentSelectFillBlankCell: UITextViewDelegate {
 extension QueContentSelectFillBlankCell: QueContentModelDelegate {
     
     func contentDidChange(model: any QueContentModel) {
-        textView.attributedText = self.model.resultAttributed
+        guard let model = self.model else { return }
+        textView.attributedText = model.resultAttributed
     }
 }

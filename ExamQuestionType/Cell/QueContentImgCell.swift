@@ -8,12 +8,18 @@
 import UIKit
 import SnapKit
 
-class QueContentImgCell: UITableViewCell {
+class QueContentImgCell: UITableViewCell, QueContentRenderingCell {
     
     var contentSizeDidChange: (() -> Void)?
     
-    var model: QueContentImgModel! {
+    /// 唯一写入入口：渲染模型
+    func render(_ model: QueContentImgModel) {
+        self.model = model
+    }
+    
+    private(set) var model: QueContentImgModel? {
         didSet {
+            guard let model = model else { return }
             imgView.snp.updateConstraints { make in
                 make.top.equalToSuperview().inset(model.contentInset.top)
                 make.bottom.equalToSuperview().inset(model.contentInset.bottom)
@@ -60,6 +66,7 @@ class QueContentImgCell: UITableViewCell {
     }
     
     private func imgFit(width: CGFloat, height: CGFloat) {
+        guard let model = model else { return }
         var width = width
         var height = height
         let p = model.contentInset.left + model.contentInset.right

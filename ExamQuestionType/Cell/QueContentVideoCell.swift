@@ -7,7 +7,7 @@
 
 import UIKit
 
-class QueContentVideoCell: UITableViewCell {
+class QueContentVideoCell: UITableViewCell, QueContentRenderingCell {
 
     var swidth: CGFloat {
         UIScreen.main.bounds.width - 40
@@ -17,8 +17,14 @@ class QueContentVideoCell: UITableViewCell {
         swidth * 10 / 16.0
     }
     
-    var model: QueContentVideoModel! {
+    /// 唯一写入入口：渲染模型
+    func render(_ model: QueContentVideoModel) {
+        self.model = model
+    }
+    
+    private(set) var model: QueContentVideoModel? {
         didSet {
+            guard let model = model else { return }
 //            videoView.initPlayer(url: model.videoRes)
 //            videoView.snp.updateConstraints { make in
 //                make.top.equalToSuperview().inset(model.contentInset.top)

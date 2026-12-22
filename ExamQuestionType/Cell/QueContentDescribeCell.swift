@@ -8,10 +8,16 @@
 import UIKit
 import SnapKit
 
-class QueContentDescribeCell: UITableViewCell {
+class QueContentDescribeCell: UITableViewCell, QueContentRenderingCell {
 
-    var model: QueContentDescribeModel! {
+    /// 唯一写入入口：渲染模型
+    func render(_ model: QueContentDescribeModel) {
+        self.model = model
+    }
+    
+    private(set) var model: QueContentDescribeModel? {
         didSet {
+            guard let model = model else { return }
             contentLabel.attributedText = model.handleContentAttr
             contentLabel.font = model.font
             contentLabel.snp.updateConstraints { make in

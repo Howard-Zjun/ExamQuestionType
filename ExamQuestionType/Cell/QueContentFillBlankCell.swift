@@ -17,15 +17,21 @@ class DisRangeAbleTextView: UITextView {
     }
 }
 
-class QueContentFillBlankCell: UITableViewCell {
+class QueContentFillBlankCell: UITableViewCell, QueContentRenderingCell {
     
     var observation: NSKeyValueObservation?
     
     // 内容变化，通知外部调整单元高度
     var contentSizeDidChange: (() -> Void)?
     
-    var model: QueContentFillBlankModel! {
+    /// 唯一写入入口：渲染模型
+    func render(_ model: QueContentFillBlankModel) {
+        self.model = model
+    }
+    
+    private(set) var model: QueContentFillBlankModel? {
         didSet {
+            guard let model = model else { return }
             model.delegate = self
             
             textView.isSelectable = !model.isResult
@@ -118,7 +124,7 @@ private extension QueContentFillBlankCell {
         if text.contains("⌘") {
             text = text.replacingOccurrences(of: "⌘", with: "")
         }
-        model.setAnswer(text: sender.text ?? "")
+        model?.setAnswer(text: text)
     }
     
     @objc func responseSize() {
@@ -157,9 +163,9 @@ extension QueContentFillBlankCell: UITextViewDelegate {
         }
 
         return UIAction { [weak self] _ in
-            guard let self = self else { return }
-            self.model.focunsIndex = index
-            self.textField.text = self.model.getAnswer(index: index)
+            guard let self = self, let model = self.model else { return }
+            model.focunsIndex = index
+            self.textField.text = model.getAnswer(index: index)
             self.textField.becomeFirstResponder()
         }
     }
@@ -179,7 +185,7 @@ extension QueContentFillBlankCell: UITextFieldDelegate {
     func textFieldDidEndEditing(_ textField: UITextField) {
         if var answer = textField.text {
             answer = answer.replacingOccurrences(of: "⌘", with: "")
-            model.setAnswer(text: answer)
+            model?.setAnswer(text: answer)
         }
     }
 }
@@ -188,7 +194,8 @@ extension QueContentFillBlankCell: UITextFieldDelegate {
 extension QueContentFillBlankCell: QueContentModelDelegate {
     
     func contentDidChange(model: any QueContentModel) {
-        textView.attributedText = self.model.resultAttributed
+        guard let model = self.model else { return }
+        textView.attributedText = model.resultAttributed
     }
 }
 

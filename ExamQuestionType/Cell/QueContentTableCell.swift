@@ -7,10 +7,16 @@
 
 import UIKit
 
-class QueContentTableCell: UITableViewCell {
+class QueContentTableCell: UITableViewCell, QueContentRenderingCell {
 
-    var model: QueContentTableModel! {
+    /// 唯一写入入口：渲染模型
+    func render(_ model: QueContentTableModel) {
+        self.model = model
+    }
+    
+    private(set) var model: QueContentTableModel? {
         didSet {
+            guard let model = model else { return }
             collectionView.snp.updateConstraints { make in
                 make.top.equalToSuperview().inset(model.contentInset.top)
                 make.bottom.equalToSuperview().inset(model.contentInset.bottom)
@@ -74,11 +80,14 @@ extension QueContentTableCell: UICollectionViewDelegateFlowLayout, UICollectionV
     }
     
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        model.tableModel.expansionTrModels.count
+        model?.tableModel.expansionTrModels.count ?? 0
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: NSStringFromClass(QCTCell.self), for: indexPath) as! QCTCell
+        guard let model = model else { return UICollectionViewCell() }
+        guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: NSStringFromClass(QCTCell.self), for: indexPath) as? QCTCell else {
+            return UICollectionViewCell()
+        }
         cell.tdModel = model.tableModel.expansionTrModels[indexPath.item]
         cell.indexPath = indexPath
         cell.actionDidChange = { [weak self] position, indexPath in
@@ -121,8 +130,9 @@ extension QueContentTableCell: UICollectionViewDelegateFlowLayout, UICollectionV
 // MARK: - TableCollectionViewFlowLayoutDeleagte
 extension QueContentTableCell: TableCollectionViewFlowLayoutDeleagte {
     
-    func model(indexPath: IndexPath) -> TableTdModel {
-        model.tableModel.expansionTrModels[indexPath.item]
+    func model(indexPath: IndexPath) -> TableTdModel? {
+        guard let model = model, indexPath.item < model.tableModel.expansionTrModels.count else { return nil }
+        return model.tableModel.expansionTrModels[indexPath.item]
     }
 }
 
@@ -226,7 +236,7 @@ extension QueContentTableCell {
 // MARK: - TableCollectionViewFlowLayoutDeleagte
 protocol TableCollectionViewFlowLayoutDeleagte {
     
-    func model(indexPath: IndexPath) -> TableTdModel
+    func model(indexPath: IndexPath) -> TableTdModel?
 }
 
 // MARK: - TableCollectionViewFlowLayout
